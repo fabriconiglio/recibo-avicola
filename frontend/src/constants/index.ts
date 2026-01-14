@@ -9,7 +9,7 @@ export const BUSINESS_INFO = {
   phone: '351-2418900',
   contactName: 'Facundo',
   instagram: '@avicola_rio_primero',
-  email: 'avicolariioprimero@gmail.com',
+  email: 'avicolarioprimero@gmail.com',
 } as const
 
 // Configuración del API
