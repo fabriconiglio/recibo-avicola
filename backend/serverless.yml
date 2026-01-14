@@ -1,0 +1,93 @@
+service: avicola-recibos-api
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  
+  # Permisos para acceder a DynamoDB
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+          Resource:
+            - Fn::GetAtt: [ReciboCounterTable, Arn]
+
+  # Variables de entorno
+  environment:
+    COUNTER_TABLE:
+      Ref: ReciboCounterTable
+    CORS_ORIGIN: ${env:CORS_ORIGIN, '*'}
+
+# Funciones Lambda
+functions:
+  getNextNumber:
+    handler: lambda/getNextNumber.handler
+    description: Obtiene e incrementa el siguiente número de recibo
+    events:
+      - http:
+          path: /recibo/next-number
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+              - Authorization
+            allowCredentials: false
+    
+  health:
+    handler: lambda/health.handler
+    description: Health check endpoint
+    events:
+      - http:
+          path: /health
+          method: get
+          cors: true
+
+# Recursos de AWS (DynamoDB)
+resources:
+  Resources:
+    # Tabla DynamoDB para el contador de recibos
+    ReciboCounterTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-counter-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST  # Más económico para bajo tráfico
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+        Tags:
+          - Key: Environment
+            Value: ${self:provider.stage}
+          - Key: Service
+            Value: ${self:service}
+
+  # Outputs para usar en otras partes
+  Outputs:
+    ApiEndpoint:
+      Description: URL del API Gateway
+      Value:
+        Fn::Sub: "https://${ApiGatewayRestApi}.execute-api.${AWS::Region}.amazonaws.com/${self:provider.stage}"
+    
+    CounterTableName:
+      Description: Nombre de la tabla DynamoDB
+      Value:
+        Ref: ReciboCounterTable
+
+# Plugins
+plugins:
+  - serverless-offline
+
+# Configuración de serverless-offline para desarrollo local
+custom:
+  serverless-offline:
+    httpPort: 3001
+    lambdaPort: 3002

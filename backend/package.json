@@ -1,0 +1,31 @@
+{
+  "name": "avicola-recibos-backend",
+  "version": "1.0.0",
+  "description": "Backend API para generación de recibos - Avícola Río Primero",
+  "main": "index.js",
+  "scripts": {
+    "dev": "serverless offline start",
+    "deploy": "serverless deploy",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove",
+    "logs": "serverless logs -f getNextNumber -t"
+  },
+  "keywords": [
+    "avicola",
+    "recibos",
+    "aws",
+    "lambda",
+    "dynamodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.968.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0"
+  },
+  "devDependencies": {
+    "serverless": "^4.0.0",
+    "serverless-offline": "^14.0.0"
+  }
+}
